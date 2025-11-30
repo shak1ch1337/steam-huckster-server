@@ -18,22 +18,26 @@ class TelegramParser:
                                         api_id = myConfigReader.api_id.get_secret_value(),
                                         api_hash = myConfigReader.api_hash.get_secret_value(),
                                         system_version = "4.16.30-vxCUSTOM")
-        self.telegramClient.start()
-    
+        #self.telegramClient.start()
 
-    def appendDataToList(self, data):
+    async def appendDataToList(self, data):
         self.sort_post.append(data)
         print(f"Message = {data}")
-        return self.sort_post[0]
 
 
     def removeDataFromList(self):
         self.sort_post.pop()
-    
 
-    def startParsing(self):
+
+    async def startTelegram(self):
+        await self.telegramClient.start()
+        print(f"[+] Telegram connected!")
+
+    async def startParsing(self):
+        #await self.telegramClient.start()
+        print(f"[+] Telegram ready!")
         last_post = ""
-        posts = self.telegramClient.get_messages(myConfigReader.url_channel.get_secret_value(), limit = 20)
+        posts = await self.telegramClient.get_messages(myConfigReader.url_channel.get_secret_value(), limit = 100)
         for post in posts:
             post_last = post.text
             if post_last[0] == "💎":
@@ -47,13 +51,15 @@ class TelegramParser:
             return "None"
         
 
-        if (len(last_post[0])):
-            self.appendDataToList(last_post)
+        if (len(last_post[0]) or self.sort_post[0] != last_post):
+            await self.appendDataToList(last_post)
+            return self.sort_post[0]
         elif self.sort_post[0] == last_post:
             return "None"
         else:
             self.removeDataFromList()
             self.appendDataToList(last_post)
+            return self.sort_post[0]
 
 
 '''sortPost = []   #   List for ready post
